@@ -1,0 +1,54 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: var(--bg-elevated);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.mark {
+  color: var(--accent);
+  font-size: 20px;
+}
+
+.brand {
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.email {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.logout {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  padding: 7px 14px;
+  border-radius: 980px;
+  transition: background 0.2s;
+}
+
+.logout:hover {
+  background: rgba(0, 113, 227, 0.1);
+}
