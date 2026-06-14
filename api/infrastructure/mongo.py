@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 
 from infrastructure.config import get_settings
@@ -30,3 +32,8 @@ async def ensure_indexes() -> None:
     await db.users.create_index("email", unique=True)
     await db.consumed_invites.create_index("code", unique=True)
     await db.signals.create_index([("strategy_key", 1), ("symbol", 1), ("status", 1)])
+
+
+async def purge_before(cutoff: datetime) -> int:
+    result = await get_db().signals.delete_many({"opened_at": {"$lt": cutoff}})
+    return result.deleted_count

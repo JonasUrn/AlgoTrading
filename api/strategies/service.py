@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import HTTPException, status
 
 from strategies import repository
@@ -10,13 +12,18 @@ from strategies.models import (
     StrategySummary,
 )
 
+logger = logging.getLogger(__name__)
+
 
 async def track_strategy(key: str) -> int:
     strategy = get_strategy(key)
     if strategy is None:
+        logger.warning("track_strategy: unknown strategy %s", key)
         return 0
+    logger.info("track_strategy: %s starting", key)
     data = load(strategy.universe, strategy.bar_interval)
     signals = strategy.compute(data)
+    logger.info("track_strategy: %s computed %d signal(s) from %d symbol(s)", key, len(signals), len(data))
     changes = 0
     for sig in signals:
         existing = await repository.get_open_signal(key, sig.symbol)
@@ -35,13 +42,16 @@ async def track_strategy(key: str) -> int:
                 "sigma_hat": sig.sigma_hat,
                 "bar_time": sig.bar_time,
             })
+    logger.info("track_strategy: %s done, %d change(s)", key, changes)
     return changes
 
 
 async def track_all() -> dict:
+    logger.info("track_all: starting scheduled/triggered run")
     result = {}
     for key in get_registry():
         result[key] = await track_strategy(key)
+    logger.info("track_all: done %s", result)
     return result
 
 

@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Annotated
 
@@ -24,6 +25,11 @@ class Settings(BaseSettings):
 
     password_min_length: int = 8
     track_interval_hours: int = 4
+
+    # Forward-test cutoff: signals opened before this are purged on startup and never
+    # shown. Defaults to June 13, 2026 so the pre-deploy signals are cleared automatically
+    # without any manual DB/Render setup. Override via FORWARD_TEST_START (ISO timestamp).
+    forward_test_start: datetime = datetime(2026, 6, 13, tzinfo=timezone.utc)
 
     @field_validator("invite_codes", mode="before")
     @classmethod

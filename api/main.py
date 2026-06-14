@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -9,11 +10,21 @@ from infrastructure.config import get_settings
 from strategies.router import router as strategies_router
 from strategies.service import track_all
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings = get_settings()
     mongo.connect()
     await mongo.ensure_indexes()
+    purged = await mongo.purge_before(settings.forward_test_start)
+    logger.info(
+        "purged %d signal(s) opened before forward_test_start=%s",
+        purged,
+        settings.forward_test_start.isoformat(),
+    )
     scheduler.start(track_all)
     yield
     scheduler.shutdown()

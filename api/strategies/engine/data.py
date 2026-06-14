@@ -1,5 +1,9 @@
+import logging
+
 import pandas as pd
 import yfinance as yf
+
+logger = logging.getLogger(__name__)
 
 
 def download_1h(symbol: str) -> pd.DataFrame:
@@ -24,7 +28,10 @@ def load(symbols: list[str], interval: str) -> dict[str, pd.DataFrame]:
     for sym in symbols:
         try:
             df1h = download_1h(sym)
-            out[sym] = resample_4h(df1h) if interval == "4h" else df1h
-        except Exception:
+            df = resample_4h(df1h) if interval == "4h" else df1h
+            out[sym] = df
+            logger.info("fetched %d bars for %s (%s)", len(df), sym, interval)
+        except Exception as exc:
+            logger.warning("download failed for %s: %s", sym, exc)
             continue
     return out
